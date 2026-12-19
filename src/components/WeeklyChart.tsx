@@ -26,6 +26,7 @@ export default function WeeklyChart({}: Props) {
     steps: number;
     distance: string;
     percent: number;
+    motionMin: number;
   } | null>(null);
 
   const getChartData = () => {
@@ -55,13 +56,36 @@ export default function WeeklyChart({}: Props) {
     ];
     const today = new Date();
     const chartData = [];
+    // // Временные данные для просмотра графиков в эмуляторе
+    // const history = [3500, 8200, 11500, 5400, 9100, 13200, 6800];
+    // const motionHistory = [
+    //   3200,
+    //   7100,
+    //   5200,
+    //   1800,
+    //   9500,
+    //   5400,
+    //   data.motionTime || 3000,
+    // ];
 
+    // Оригинальная строка:
     const history = data.history || [0, 0, 0, 0, 0, 0, data.dailySteps];
+    const motionHistory = data.motionTimeHistory || [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      data.motionTime,
+    ];
 
     for (let i = 6; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       const val = history[6 - i];
+      const mTime = motionHistory[6 - i] || 0;
+      const motionMin = Math.round(mTime / 60);
 
       const distanceKm = ((val * stepLengthCm) / 100000).toFixed(2);
       const percent = Math.round((val / currentGoal) * 100);
@@ -75,7 +99,13 @@ export default function WeeklyChart({}: Props) {
         frontColor: i === 0 ? '#00d1ff' : '#2a9d8f',
         topLabelComponent: makeTopLabel(val),
         onPress: () =>
-          setSelectedItem({ dateStr, steps: val, distance: distanceKm, percent }),
+          setSelectedItem({
+            dateStr,
+            steps: val,
+            distance: distanceKm,
+            percent,
+            motionMin,
+          }),
       });
     }
     return chartData;
@@ -84,7 +114,7 @@ export default function WeeklyChart({}: Props) {
   const chartData = getChartData();
 
   const maxValue =
-    Math.max(...chartData.map(d => d.value), currentGoal, 100) * 1.5;
+    Math.max(...chartData.map(d => d.value), currentGoal, 100) * 1.2;
 
   return (
     <>
@@ -118,6 +148,24 @@ export default function WeeklyChart({}: Props) {
                 <Text style={styles.detailsText}>
                   {selectedItem.steps} шагов ({selectedItem.distance} км) —{' '}
                   {selectedItem.percent}% от цели
+                </Text>
+                <Text style={styles.detailsText}>
+                  В движении:{' '}
+                  {selectedItem.motionMin >= 60
+                    ? `${Math.floor(selectedItem.motionMin / 60)} ч ${
+                        selectedItem.motionMin % 60
+                      } мин`
+                    : `${selectedItem.motionMin} мин`}
+                </Text>
+                <Text style={styles.detailsText}>
+                  Средняя скорость:{' '}
+                  {selectedItem.motionMin === 0
+                    ? '0 км/ч'
+                    : ` ${(
+                        (Number(selectedItem.distance) /
+                          selectedItem.motionMin) *
+                        60
+                      ).toFixed(2)} км/ч`}
                 </Text>
               </View>
             ) : (
@@ -171,7 +219,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    width: '90%',
+    width: '95%',
     backgroundColor: modalBackground,
     borderColor: colorText,
     borderWidth: 1,
@@ -202,7 +250,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 20,
     alignItems: 'center',
-    height: 45,
+    minHeight: 65,
     justifyContent: 'center',
   },
   detailsTitle: {
@@ -234,7 +282,7 @@ const styles = StyleSheet.create({
     width: 24,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingBottom: 10,
+    paddingBottom: 15,
   },
   topLabelText: {
     color: colorText,

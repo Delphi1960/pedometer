@@ -10,9 +10,10 @@ import { colorText } from '../const';
 type Props = {};
 
 export default function MainScreen({}: Props) {
+  const backgroundStyle = { backgroundColor: '#121212' };
   return (
-    <ScrollView 
-      style={{ backgroundColor: '#121212' }}
+    <ScrollView
+      style={backgroundStyle}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >

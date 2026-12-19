@@ -17,6 +17,8 @@ type PedometerData = {
   totalNumberOfSteps: number;
   installDate: string;
   history: number[];
+  motionTime: number;
+  motionTimeHistory: number[];
 };
 
 type PedometerContextType = {
@@ -25,7 +27,7 @@ type PedometerContextType = {
 };
 
 export const PedometerContext = createContext<PedometerContextType>({
-  data: { dailySteps: 0, totalNumberOfSteps: 0, installDate: '', history: [0, 0, 0, 0, 0, 0, 0] },
+  data: { dailySteps: 0, totalNumberOfSteps: 0, installDate: '', history: [0, 0, 0, 0, 0, 0, 0], motionTime: 0, motionTimeHistory: [0, 0, 0, 0, 0, 0, 0] },
   storage: storage,
 });
 
@@ -38,6 +40,8 @@ export default function Bootstrap({ children }: Props) {
     totalNumberOfSteps: 0,
     installDate: '',
     history: [0, 0, 0, 0, 0, 0, 0],
+    motionTime: 0,
+    motionTimeHistory: [0, 0, 0, 0, 0, 0, 0],
   });
 
   useEffect(() => {

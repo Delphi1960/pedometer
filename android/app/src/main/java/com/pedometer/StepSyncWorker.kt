@@ -11,14 +11,16 @@ import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
+import androidx.work.ListenableWorker
+
 class StepSyncWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     
-    override suspend fun doWork(): Result = suspendCancellableCoroutine { continuation ->
+    override suspend fun doWork(): ListenableWorker.Result = suspendCancellableCoroutine { continuation ->
         val sensorManager = applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
         if (stepSensor == null) {
-            continuation.resume(Result.failure())
+            continuation.resume(ListenableWorker.Result.failure())
             return@suspendCancellableCoroutine
         }
 
@@ -29,7 +31,7 @@ class StepSyncWorker(context: Context, workerParams: WorkerParameters) : Corouti
                 }
                 sensorManager.unregisterListener(this)
                 if (continuation.isActive) {
-                    continuation.resume(Result.success())
+                    continuation.resume(ListenableWorker.Result.success())
                 }
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}

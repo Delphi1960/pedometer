@@ -7,7 +7,7 @@ import { colorBackground, colorText } from '../const';
 
 type Props = {};
 
-export default function CircularProgress({}: Props) {
+export default function CircularProgress({ }: Props) {
   const [currentGoal = 10000] = useMMKVNumber('user_goal');
   const { data } = usePedometer();
 

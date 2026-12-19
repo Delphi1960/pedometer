@@ -55,12 +55,16 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
         map.putInt("dailySteps", stepData.dailySteps)
         map.putInt("totalNumberOfSteps", stepData.totalNumberOfSteps)
         map.putString("installDate", stepData.installDate)
+        map.putInt("motionTime", stepData.motionTime)
         
         val historyArray = Arguments.createArray()
-        for (steps in stepData.history) {
-            historyArray.pushInt(steps)
+        val motionHistoryArray = Arguments.createArray()
+        for (i in stepData.history.indices) {
+            historyArray.pushInt(stepData.history[i])
+            motionHistoryArray.pushInt(stepData.motionTimeHistory[i])
         }
         map.putArray("history", historyArray)
+        map.putArray("motionTimeHistory", motionHistoryArray)
         
         promise.resolve(map)
     }
@@ -75,6 +79,9 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
         mmkv.encode("daily_steps", 0)
         mmkv.encode("total_since_install", 0)
         mmkv.encode("install_date", newInstallDate)
+        mmkv.encode("motion_time_today", 0)
+        mmkv.encode("motion_time_today_ms", 0L)
+        mmkv.encode("last_event_timestamp", 0L)
         
         // Сбрасываем историю за неделю
         val dateFormatHistory = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
@@ -84,6 +91,7 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
             calendar.add(java.util.Calendar.DAY_OF_YEAR, -i)
             val dateStr = dateFormatHistory.format(calendar.time)
             mmkv.encode("history_$dateStr", 0)
+            mmkv.encode("motion_history_$dateStr", 0)
         }
         
         // Отправляем событие в UI для мгновенного обновления экрана
@@ -93,12 +101,16 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
             map.putInt("dailySteps", stepData.dailySteps)
             map.putInt("totalNumberOfSteps", stepData.totalNumberOfSteps)
             map.putString("installDate", stepData.installDate)
+            map.putInt("motionTime", stepData.motionTime)
             
             val historyArray = Arguments.createArray()
-            for (steps in stepData.history) {
-                historyArray.pushInt(steps)
+            val motionHistoryArray = Arguments.createArray()
+            for (i in stepData.history.indices) {
+                historyArray.pushInt(stepData.history[i])
+                motionHistoryArray.pushInt(stepData.motionTimeHistory[i])
             }
             map.putArray("history", historyArray)
+            map.putArray("motionTimeHistory", motionHistoryArray)
             
             reactApplicationContext
                 .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
@@ -129,6 +141,7 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
         val calendar = java.util.Calendar.getInstance()
         val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
         val mockSteps = intArrayOf(5430, 11200, 8750, 3200, 14500, 9100)
+        val mockMotion = intArrayOf(3200, 7100, 5200, 1800, 9500, 5400)
         
         for (i in 1..6) {
             calendar.time = today
@@ -136,6 +149,7 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
             val dateStr = dateFormat.format(calendar.time)
             val mmkv = com.tencent.mmkv.MMKV.defaultMMKV()
             mmkv.encode("history_$dateStr", mockSteps[6 - i])
+            mmkv.encode("motion_history_$dateStr", mockMotion[6 - i])
         }
         
         // Сразу отправляем обновленные данные в UI
@@ -145,12 +159,16 @@ class PedometerModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
             map.putInt("dailySteps", stepData.dailySteps)
             map.putInt("totalNumberOfSteps", stepData.totalNumberOfSteps)
             map.putString("installDate", stepData.installDate)
+            map.putInt("motionTime", stepData.motionTime)
             
             val historyArray = Arguments.createArray()
-            for (steps in stepData.history) {
-                historyArray.pushInt(steps)
+            val motionHistoryArray = Arguments.createArray()
+            for (i in stepData.history.indices) {
+                historyArray.pushInt(stepData.history[i])
+                motionHistoryArray.pushInt(stepData.motionTimeHistory[i])
             }
             map.putArray("history", historyArray)
+            map.putArray("motionTimeHistory", motionHistoryArray)
             
             reactApplicationContext
                 .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)

@@ -14,6 +14,7 @@ export default function StatToday({}: Props) {
   const { data } = usePedometer();
   const distanceTodayKm = (data.dailySteps * stepLengthCm) / 100000;
   const caloriesToday = distanceTodayKm * currentWeight * 1.036;
+  const motionMin = Math.round((data.motionTime || 0) / 60);
 
   return (
     <>
@@ -26,6 +27,11 @@ export default function StatToday({}: Props) {
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{distanceTodayKm.toFixed(2)}</Text>
           <Text style={styles.statLabel}>КМ</Text>
+        </View>
+        <View style={styles.statDivider} />
+        <View style={styles.statBox}>
+          <Text style={styles.statValue}>{motionMin}</Text>
+          <Text style={styles.statLabel}>МИН</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statBox}>

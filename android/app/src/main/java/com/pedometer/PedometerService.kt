@@ -129,12 +129,16 @@ class PedometerService : Service(), SensorEventListener {
                 map.putInt("dailySteps", stepData.dailySteps)
                 map.putInt("totalNumberOfSteps", stepData.totalNumberOfSteps)
                 map.putString("installDate", stepData.installDate)
+                map.putInt("motionTime", stepData.motionTime)
                 
                 val historyArray = Arguments.createArray()
-                for (steps in stepData.history) {
-                    historyArray.pushInt(steps)
+                val motionHistoryArray = Arguments.createArray()
+                for (i in stepData.history.indices) {
+                    historyArray.pushInt(stepData.history[i])
+                    motionHistoryArray.pushInt(stepData.motionTimeHistory[i])
                 }
                 map.putArray("history", historyArray)
+                map.putArray("motionTimeHistory", motionHistoryArray)
                 
                 reactContext
                     .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)

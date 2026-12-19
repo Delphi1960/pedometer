@@ -79,8 +79,8 @@ export default function Bootstrap({ children }: Props) {
       const eventEmitter = new NativeEventEmitter(PedometerModule);
       const subscription = eventEmitter.addListener(
         'onStepCountChanged',
-        (sensorData: PedometerData) => {
-          onStepsUpdate(sensorData);
+        (...args: any[]) => {
+          onStepsUpdate(args[0] as PedometerData);
         },
       );
 

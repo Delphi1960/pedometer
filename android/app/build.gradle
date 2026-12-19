@@ -104,6 +104,15 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+        // Добавляем переименование APK
+        applicationVariants.all{
+            variant ->
+                variant.outputs.each{
+                    output->
+                        def name = "Pedometer.apk"
+                        output.outputFileName = name
+                }
+       }
     }
 }
 
